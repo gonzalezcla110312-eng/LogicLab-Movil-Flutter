@@ -1,266 +1,51 @@
-# LogicLab - Aplicación Móvil Flutter
+# MANGATA - Aplicación Flutter
 
-Aplicación móvil del sistema **LogicLab**, desarrollada con Flutter para permitir el acceso desde dispositivos Android al sistema de gestión de un restaurante.
+La portada de acceso está implementada nativamente en Dart en `lib/views/home_view.dart`, replicando la estructura, colores y comportamiento responsive de `Login.jsx` y `Login.css`. No modifica el frontend React ni el backend.
 
-La aplicación móvil utiliza Flutter como contenedor y WebView para conectar con el frontend web de LogicLab, manteniendo la misma funcionalidad y comunicación con el backend y la base de datos.
+El inicio de sesión desde Flutter consume `POST /api/usuarios/login` directamente. Después del acceso, las pantallas que aún no se han migrado (paneles de personal, menú cliente, recuperación y PQRS) continúan abriéndose desde el frontend React en un WebView. La sesión se transfiere al WebView para conservar esos flujos durante la migración progresiva.
 
----
+El módulo nativo de catálogo usa las cuatro capas de la guía multicapa:
 
-## Descripción
+- `models/platillo.dart`: entidad del dominio.
+- `repositories/platillos_repository.dart`: consumo de la API REST y transformación de la respuesta JSON.
+- `controllers/platillos_controller.dart`: carga, filtros y estado con `ChangeNotifier`.
+- `views/catalogo_view.dart`: interfaz nativa, que observa el controlador con `ListenableBuilder`.
 
-**LogicLab** es un sistema de gestión para restaurantes que permite administrar diferentes procesos del establecimiento desde una aplicación web y móvil.
+El catálogo consulta `GET /api/platillos`, que devuelve platillos activos. Incluye actualización manual, filtros por platos/bebidas e indicadores de carga, error y lista vacía. La app consume la API REST; nunca se conecta directamente a MySQL.
 
-La aplicación móvil permite acceder al sistema LogicLab desde un dispositivo Android y utilizar las funcionalidades disponibles para cada usuario según su rol.
+## Ejecutar en Android por USB
 
-### Funcionalidades principales
+Requisitos: Android con depuración USB, MySQL, el backend y Vite activos.
 
-- Inicio de sesión
-- Gestión de usuarios y roles
-- Gestión de pedidos
-- Consulta y gestión de pedidos en cocina
-- Dashboard administrativo
-- Consulta de ganancias
-- Gestión de platos y menús
-- Gestión de mesas
-- Gestión de reservaciones
-- Gestión de PQRS
-- Persistencia de información en MySQL
+En una terminal, inicia el backend:
 
----
-
-## Arquitectura
-
-El sistema está compuesto por tres partes principales:
-
-```text
-┌─────────────────────────────┐
-│      Aplicación Flutter     │
-│          Android            │
-└──────────────┬──────────────┘
-               │
-               │ WebView
-               ▼
-┌─────────────────────────────┐
-│       Frontend React        │
-│           Vite              │
-└──────────────┬──────────────┘
-               │
-               │ HTTP / REST API
-               ▼
-┌─────────────────────────────┐
-│       Backend Node.js       │
-│          Express            │
-└──────────────┬──────────────┘
-               │
-               │ MySQL
-               ▼
-┌─────────────────────────────┐
-│        Base de datos        │
-│          LogicLab           │
-└─────────────────────────────┘
+```powershell
+cd ..\LogicLab-backend-main
+npm run dev
 ```
 
-La aplicación Flutter funciona como aplicación móvil y utiliza WebView para acceder al frontend de LogicLab.
+En otra terminal, inicia el frontend React:
 
----
-
-## Aplicación Flutter
-
-La aplicación móvil está desarrollada utilizando:
-
-- Flutter
-- Dart
-- WebView
-- Android SDK
-
-La aplicación se comunica con el frontend de LogicLab mediante la dirección de red configurada para el servidor de desarrollo.
-
----
-
-## Tecnologías
-
-| Tecnología | Uso |
-|---|---|
-| Flutter | Aplicación móvil |
-| Dart | Lenguaje de programación |
-| WebView | Integración del frontend web |
-| React | Frontend |
-| Vite | Servidor de desarrollo del frontend |
-| Node.js | Backend |
-| Express | API REST |
-| MySQL | Base de datos |
-| Git / GitHub | Control de versiones |
-
----
-
-## Versión
-
-### Flutter
-
-- Flutter: `3.47.5`
-- Dart: `3.13.4`
-
-### Android
-
-La aplicación fue probada en:
-
-- Android 15
-- API 35
-
----
-
-## Módulo de reservaciones
-
-El sistema cuenta con un módulo de reservaciones conectado al backend y a MySQL.
-
-Permite:
-
-- Crear reservaciones
-- Consultar reservaciones
-- Modificar reservaciones
-- Confirmar reservaciones
-- Cancelar reservaciones
-- Marcar reservaciones como atendidas
-- Seleccionar mesa
-- Registrar fecha y hora
-- Registrar número de personas
-- Registrar información del cliente
-- Registrar observaciones
-- Validar disponibilidad de mesas
-
-Las reservaciones se almacenan en la tabla:
-
-```text
-reservaciones
+```powershell
+cd ..\LogicLab-frontend-main
+npm run dev -- --host 0.0.0.0
 ```
 
-de la base de datos:
+En una tercera terminal, desde `LogicLab-Movil-Flutter`:
 
-```text
-LogicLab
+```powershell
+adb reverse tcp:5173 tcp:5173
+adb reverse tcp:3001 tcp:3001
+flutter run -d <ID_DEL_DISPOSITIVO> --dart-define=API_BASE_URL=http://127.0.0.1:3001/api --dart-define=FRONTEND_URL=http://127.0.0.1:5173
 ```
 
----
+Obtén el ID con `flutter devices`. La API debe estar activa para iniciar sesión. El frontend React también debe estar activo para abrir las pantallas que aún no se han migrado. Después de desconectar o reiniciar el teléfono, vuelve a ejecutar ambos comandos `adb reverse`.
 
-## Ejecución del proyecto
+El frontend React también puede abrirse en Chrome en `http://localhost:5173`.
 
-### Requisitos
+## Ejecutar pruebas
 
-Se necesita tener instalado:
-
-- Flutter
-- Dart
-- Android Studio
-- Android SDK
-- Git
-- Un dispositivo Android o emulador
-
-### Comprobar Flutter
-
-```bash
-flutter doctor
-```
-
-### Instalar dependencias
-
-Desde la carpeta raíz:
-
-```bash
-flutter pub get
-```
-
-### Ver dispositivos disponibles
-
-```bash
-flutter devices
-```
-
-### Ejecutar la aplicación
-
-```bash
-flutter run
-```
-
-También se puede especificar un dispositivo:
-
-```bash
-flutter run -d <ID_DEL_DISPOSITIVO>
-```
-
-Ejemplo:
-
-```bash
-flutter run -d A34XUT5610001877
-```
-
----
-
-## Configuración de red
-
-Durante el desarrollo, el dispositivo Android y el computador deben encontrarse en la misma red local para que la aplicación pueda acceder al frontend y al backend.
-
-La configuración utilizada durante las pruebas fue:
-
-```text
-Frontend:
-http://192.168.80.25:5173/
-
-Backend:
-http://192.168.80.25:3001/
-```
-
-Estas direcciones corresponden al entorno local de desarrollo y pueden cambiar dependiendo de la red utilizada.
-
----
-
-## Pruebas
-
-Ejecutar las pruebas de Flutter:
-
-```bash
+```powershell
+flutter analyze
 flutter test
 ```
-
----
-
-## Estructura principal
-
-```text
-LogicLab-Movil-Flutter/
-│
-├── android/
-├── ios/
-├── linux/
-├── macos/
-├── web/
-├── windows/
-├── test/
-│
-├── lib/
-│   └── main.dart
-│
-├── pubspec.yaml
-├── pubspec.lock
-├── analysis_options.yaml
-└── README.md
-```
-
----
-
-## Proyectos relacionados
-
-### Frontend
-
-LogicLab Frontend desarrollado con React y Vite.
-
-### Backend
-
-LogicLab Backend desarrollado con Node.js, Express y MySQL.
-
----
-
-## Proyecto
-
-**LogicLab**
-
-Sistema de gestión para restaurantes desarrollado como proyecto de software utilizando tecnologías web, backend, base de datos y aplicación móvil.
