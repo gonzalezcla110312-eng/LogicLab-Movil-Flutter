@@ -49,3 +49,26 @@ El frontend React también puede abrirse en Chrome en `http://localhost:5173`.
 flutter analyze
 flutter test
 ```
+
+## Acceso web en Azure y alcance móvil
+
+El aplicativo web y el portal QR están publicados en Azure. La aplicación Flutter es un proyecto separado con migración progresiva; no se afirma que todas las pantallas sean nativas ni que el APK de producción esté validado. Para probar una compilación conectada a Azure, usar:
+
+```powershell
+flutter pub get
+flutter devices
+flutter run --dart-define=API_BASE_URL=https://mangata-backend-2026-cyhyfkfteteqe5ef.chilecentral-01.azurewebsites.net/api --dart-define=FRONTEND_URL=https://mangata-frontend-2026.azurewebsites.net/
+```
+
+Verificar inicio de sesión, transferencia de sesión, catálogo, navegación WebView y cierre de sesión en un dispositivo real. Para generar un APK de prueba, usar flutter build apk --debug con los mismos dart-define. El QR web no instala el APK.
+
+## Accesos y documentación
+
+- [Aplicativo completo](https://mangata-frontend-2026.azurewebsites.net/)
+- [Portal público: menú y PQRSF](https://mangata-frontend-2026.azurewebsites.net/?cliente=1)
+- [API REST](https://mangata-backend-2026-cyhyfkfteteqe5ef.chilecentral-01.azurewebsites.net/)
+- [Swagger](https://mangata-backend-2026-cyhyfkfteteqe5ef.chilecentral-01.azurewebsites.net/api-docs)
+- [Proyecto académico](https://github.com/gonzalezcla110312-eng/Proyecto-Mangata)
+- [Backend](https://github.com/gonzalezcla110312-eng/LogicLab-backend) · [Frontend](https://github.com/gonzalezcla110312-eng/LogicLab-frontend) · [Flutter](https://github.com/gonzalezcla110312-eng/LogicLab-Movil-Flutter)
+
+**Aprendiz:** Claus Mauricio González Avella — SENA, ADSO, ficha 3278643.
